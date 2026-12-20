@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lastdiamond",
+  "version": "${version}",
+  "name": "Казино «Последний алмаз»",
+  "description": "Заброшенное казино, скелет-крупье, фишки, автоматы, пленники-помощники и метательные карты.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.lastdiamond.LastDiamond"],
+    "client": ["com.lastdiamond.client.LastDiamondClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

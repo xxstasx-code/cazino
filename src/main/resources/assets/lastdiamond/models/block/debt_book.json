@@ -1,0 +1,40 @@
+{
+  "textures": {
+    "book": "lastdiamond:block/debt_book",
+    "particle": "lastdiamond:block/debt_book"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        3,
+        14
+      ],
+      "faces": {
+        "down": {
+          "texture": "#book"
+        },
+        "up": {
+          "texture": "#book"
+        },
+        "north": {
+          "texture": "#book"
+        },
+        "south": {
+          "texture": "#book"
+        },
+        "west": {
+          "texture": "#book"
+        },
+        "east": {
+          "texture": "#book"
+        }
+      }
+    }
+  ]
+}

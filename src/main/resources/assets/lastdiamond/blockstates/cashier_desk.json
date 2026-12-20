@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "lastdiamond:block/cashier_desk"
+    },
+    "facing=east": {
+      "model": "lastdiamond:block/cashier_desk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "lastdiamond:block/cashier_desk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "lastdiamond:block/cashier_desk",
+      "y": 270
+    }
+  }
+}

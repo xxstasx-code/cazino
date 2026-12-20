@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "lastdiamond:block/plinko_machine_top",
+    "front": "lastdiamond:block/plinko_machine_front",
+    "side": "lastdiamond:block/plinko_machine_side"
+  }
+}

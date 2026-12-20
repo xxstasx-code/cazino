@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "lastdiamond:block/roulette_table_top",
+    "front": "lastdiamond:block/roulette_table_front",
+    "side": "lastdiamond:block/roulette_table_side"
+  }
+}

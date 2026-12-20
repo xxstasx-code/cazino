@@ -1,0 +1,71 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "min": 4,
+        "max": 7
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:chip",
+          "weight": 40,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:playing_card",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:ace_card",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:golden_contract",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "min": 1,
+                "max": 2
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:old_boot",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lastdiamond:retry_note",
+          "weight": 10
+        }
+      ]
+    }
+  ]
+}

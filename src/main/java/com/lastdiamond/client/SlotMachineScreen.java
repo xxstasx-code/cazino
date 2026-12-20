@@ -34,11 +34,12 @@ public class SlotMachineScreen extends Screen {
 	@Override
 	protected void init() {
 		current = this;
+		if (client != null && client.player != null) Bets.clamp(client.player);
 		chips = 0;
 		if (client != null && client.player != null)
 			for (ItemStack s : client.player.getInventory().main) if (s.isOf(ModItems.CHIP)) chips += s.getCount();
 		int x = (width - W) / 2, y = (height - H) / 2;
-		addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> Bets.down()).dimensions(x + 10, y + 106, 30, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> { Bets.down(); Bets.clamp(client.player); }).dimensions(x + 10, y + 106, 30, 20).build());
 		btn = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.slot.spin"), b -> spin())
 			.dimensions(x + 44, y + 106, 88, 20).build());
 		addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> Bets.up()).dimensions(x + 136, y + 106, 30, 20).build());
@@ -49,7 +50,7 @@ public class SlotMachineScreen extends Screen {
 
 	private void spin() {
 		if (state != 0) return;
-		if (chips < Bets.cur()) { res = -1; return; }
+		if (!Bets.free(client.player) && chips < Math.max(Bets.cur(), Bets.minBet(client.player))) { res = -1; return; }
 		state = 1; t = 0; res = -2; btn.active = false;
 		ClientPlayNetworking.send(new SpinC2S(pos, Bets.cur()));
 	}

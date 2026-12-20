@@ -24,6 +24,9 @@ public class ModBlocks {
 	public static final Block ROULETTE = reg("roulette_table", new GameBlock(machine(MapColor.RED), 2));
 	public static final Block CASHIER = reg("cashier_desk", new GameBlock(machine(MapColor.GOLD), 3));
 
+	public static final Block POKER_TABLE = reg("poker_table", new GameBlock(machine(MapColor.GREEN), 4));
+	public static final Block UPGRADER = reg("upgrader", new GameBlock(machine(MapColor.PURPLE), 5));
+
 	private static Block reg(String n, Block b) { return Registry.register(Registries.BLOCK, LastDiamond.id(n), b); }
 	public static void init() {}
 }

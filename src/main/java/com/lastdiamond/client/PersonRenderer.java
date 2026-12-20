@@ -14,6 +14,7 @@ public class PersonRenderer<T extends MobEntity> extends BipedEntityRenderer<T, 
 
 	public PersonRenderer(EntityRendererFactory.Context ctx, Identifier tex, float scale) {
 		super(ctx, new BipedEntityModel<>(ctx.getPart(EntityModelLayers.ZOMBIE)), 0.5f * scale);
+		addFeature(new net.minecraft.client.render.entity.feature.HeldItemFeatureRenderer<>(this, ctx.getHeldItemRenderer()));
 		this.tex = tex;
 		this.scale = scale;
 	}

@@ -3,7 +3,7 @@ package com.lastdiamond.client;
 import com.lastdiamond.LastDiamond;
 import com.lastdiamond.ModEntities;
 import com.lastdiamond.ModScreens;
-import com.lastdiamond.net.GameResultS2C;
+import com.lastdiamond.net.*;
 import com.lastdiamond.net.SpinResultS2C;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -23,8 +23,19 @@ public class LastDiamondClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		LastDiamond.slotOpener = pos -> MinecraftClient.getInstance().setScreen(new SlotMachineScreen(pos));
-		LastDiamond.gameOpener = (game, pos) -> MinecraftClient.getInstance().setScreen(new GameScreen(game, pos));
+		LastDiamond.gameOpener = (game, pos) -> MinecraftClient.getInstance().setScreen(game == 4 ? new PokerScreen(pos) : new GameScreen(game, pos));
 		HandledScreens.register(ModScreens.WORKER, WorkerScreen::new);
+		HandledScreens.register(ModScreens.UPGRADER, UpgraderScreen::new);
+		QuestHud.init();
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { if (ClientState.screamer > 0) ClientState.screamer--; });
+		ClientPlayNetworking.registerGlobalReceiver(SyncS2C.ID, (p, ctx) -> {
+			ClientState.debt = p.debt(); ClientState.daysLeft = p.daysLeft();
+			for (int i = 0; i < com.lastdiamond.Quests.COUNT && 2 * i + 1 < p.quests().size(); i++) {
+				ClientState.qState[i] = p.quests().get(2 * i); ClientState.qProg[i] = p.quests().get(2 * i + 1);
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(ScreamerS2C.ID, (p, ctx) -> ClientState.screamer = 40);
+		ClientPlayNetworking.registerGlobalReceiver(OpenQuestsS2C.ID, (p, ctx) -> MinecraftClient.getInstance().setScreen(new QuestScreen()));
 
 		// Клавиша «[» (на большинстве раскладок «{» — это Shift+[). Меняется в настройках управления.
 		OPEN_HIRELINGS = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -40,9 +51,12 @@ public class LastDiamondClient implements ClientModInitializer {
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(GameResultS2C.ID, (p, ctx) -> {
-			if (GameScreen.current != null) GameScreen.current.onResult(p);
+			if (p.game() == 4) { if (PokerScreen.current != null) PokerScreen.current.onResult(p); }
+			else if (GameScreen.current != null) GameScreen.current.onResult(p);
 		});
 		EntityRendererRegistry.register(ModEntities.DICE, FlyingItemEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.GUARD, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/guard.png"), 1f));
+		EntityRendererRegistry.register(ModEntities.SHADY_DEALER, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/shady_dealer.png"), 1f));
 		EntityRendererRegistry.register(ModEntities.THROWN_CARD, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CHIP_PROJECTILE, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CROUPIER, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/croupier.png"), 1f));

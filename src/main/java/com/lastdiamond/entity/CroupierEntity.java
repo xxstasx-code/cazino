@@ -2,7 +2,7 @@ package com.lastdiamond.entity;
 
 import com.lastdiamond.ModItems;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -13,7 +13,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
-import net.minecraft.entity.mob.VindicatorEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -81,8 +80,7 @@ public class CroupierEntity extends PathAwareEntity {
 			player.sendMessage(Text.translatable("msg.lastdiamond.croupier_caught"), false);
 			ServerWorld sw = (ServerWorld) getWorld();
 			for (int i = 0; i < 2; i++) {
-				VindicatorEntity g = EntityType.VINDICATOR.spawn(sw, getBlockPos().add(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), SpawnReason.EVENT);
-				if (g != null) { g.setCustomName(Text.translatable("entity.lastdiamond.guard")); g.setTarget(player); }
+				GuardEntity.spawnAt(sw, getBlockPos().add(random.nextInt(5) - 2, 0, random.nextInt(5) - 2), player, false);
 			}
 			if (!contractGiven) {
 				contractGiven = true;
@@ -93,6 +91,13 @@ public class CroupierEntity extends PathAwareEntity {
 			player.sendMessage(Text.translatable("msg.lastdiamond.croupier_chat." + random.nextInt(3)), false);
 		}
 		return ActionResult.SUCCESS;
+	}
+
+	@Override
+	public boolean damage(DamageSource s, float a) {
+		if (!getWorld().isClient && s.getAttacker() instanceof PlayerEntity p && getWorld() instanceof ServerWorld sw)
+			com.lastdiamond.CasinoData.trigger(sw, p, "dealer");
+		return super.damage(s, a);
 	}
 
 	@Override

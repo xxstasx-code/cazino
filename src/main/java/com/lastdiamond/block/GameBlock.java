@@ -34,6 +34,10 @@ public class GameBlock extends HorizontalFacingBlock {
 
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+		if (game == 5) {
+			if (!world.isClient) player.openHandledScreen(com.lastdiamond.entity.UpgraderScreenHandler.factory(pos));
+			return ActionResult.SUCCESS;
+		}
 		if (world.isClient && LastDiamond.gameOpener != null) LastDiamond.gameOpener.accept(game, pos);
 		return ActionResult.SUCCESS;
 	}

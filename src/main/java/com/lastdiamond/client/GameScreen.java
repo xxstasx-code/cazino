@@ -30,7 +30,7 @@ public class GameScreen extends Screen {
 	private final int game;
 	private final BlockPos pos;
 	private final Random rnd = new Random();
-	private int H, chips, status = -9, payout, anim = -1, waitTicks, num = 17, multIdx = 0;
+	private int H, chips, status = -9, payout, anim = -1, waitTicks, num = 17, multIdx = 0, loanIdx = 0;
 	private boolean waiting;
 	private List<Integer> data = List.of();
 	private ButtonWidget dealBtn, hitBtn, standBtn;
@@ -38,7 +38,7 @@ public class GameScreen extends Screen {
 	public GameScreen(int game, BlockPos pos) {
 		super(Text.translatable("gui.lastdiamond.game.title." + game));
 		this.game = game; this.pos = pos;
-		H = switch (game) { case 2 -> 206; case 3 -> 150; default -> 190; };
+		H = switch (game) { case 2 -> 206; case 3 -> 212; default -> 190; };
 	}
 
 	private int x0() { return (width - W) / 2; }
@@ -50,11 +50,12 @@ public class GameScreen extends Screen {
 		chips = 0;
 		if (client != null && client.player != null)
 			for (ItemStack s : client.player.getInventory().main) if (s.isOf(ModItems.CHIP)) chips += s.getCount();
+		if (client.player != null) Bets.clamp(client.player);
 		int x = x0(), y = y0();
 		if (game < 3) {
-			addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> Bets.down()).dimensions(x + 10, y + 118, 22, 18).build());
+			addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> { Bets.down(); Bets.clamp(client.player); }).dimensions(x + 10, y + 118, 22, 18).build());
 			addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> Bets.up()).dimensions(x + W - 70, y + 118, 22, 18).build());
-			addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.game.max"), b -> Bets.max(chips)).dimensions(x + W - 44, y + 118, 34, 18).build());
+			addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.game.max"), b -> { Bets.max(chips); Bets.clamp(client.player); }).dimensions(x + W - 44, y + 118, 34, 18).build());
 		}
 		switch (game) {
 			case 0 -> addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.game.drop"), b -> act(0, 0))
@@ -81,11 +82,17 @@ public class GameScreen extends Screen {
 			}
 			case 3 -> {
 				int m = MULTS[multIdx];
-				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_emerald", m, m * 10), b -> act(0, m)).dimensions(x + 10, y + 52, 106, 20).build());
-				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_gold", m, m * 5), b -> act(1, m)).dimensions(x + 124, y + 52, 106, 20).build());
-				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_diamond", m, m * 40), b -> act(2, m)).dimensions(x + 10, y + 76, 106, 20).build());
-				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.sell", m * 20, m), b -> act(3, m)).dimensions(x + 124, y + 76, 106, 20).build());
-				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.mult", m), b -> { multIdx = (multIdx + 1) % 3; clearAndInit(); }).dimensions(x + 60, y + 104, 120, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_emerald", m, m * 10), b -> act(0, m)).dimensions(x + 10, y + 56, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_gold", m, m * 5), b -> act(1, m)).dimensions(x + 124, y + 56, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.buy_diamond", m, m * 40), b -> act(2, m)).dimensions(x + 10, y + 78, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.sell", m * 20, m), b -> act(3, m)).dimensions(x + 124, y + 78, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.pack", m), b -> act(6, m)).dimensions(x + 10, y + 100, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.unpack", m), b -> act(7, m)).dimensions(x + 124, y + 100, 106, 20).build());
+				int amount = com.lastdiamond.Loans.AMOUNTS[loanIdx];
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.loan_amount", amount), b -> { loanIdx = (loanIdx + 1) % 4; clearAndInit(); }).dimensions(x + 10, y + 128, 106, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.loan_take"), b -> act(4, amount)).dimensions(x + 124, y + 128, 50, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.loan_repay"), b -> act(5, 0)).dimensions(x + 178, y + 128, 52, 20).build());
+				addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.cash.mult", m), b -> { multIdx = (multIdx + 1) % 3; clearAndInit(); }).dimensions(x + 60, y + 160, 120, 20).build());
 			}
 		}
 	}
@@ -131,15 +138,18 @@ public class GameScreen extends Screen {
 		g.drawBorder(x + 2, y + 2, W - 4, H - 4, 0xFFEBBE28);
 		g.drawCenteredTextWithShadow(textRenderer, title, width / 2, y + 8, 0xFFFFD54A);
 		g.drawTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.game.chips", chips), x + 10, y + 20, 0xFFFFFFFF);
-		if (game < 3) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.game.bet", Bets.cur()), x + W / 2 - 14, y + 123, 0xFFFFD54A);
+		if (game < 3) g.drawCenteredTextWithShadow(textRenderer, Bets.free(client.player) ? Text.translatable("gui.lastdiamond.game.bet_free") : Text.translatable("gui.lastdiamond.game.bet", Bets.cur()), x + W / 2 - 14, y + 123, 0xFFFFD54A);
 		switch (game) {
 			case 0 -> drawPlinko(g, x, y);
 			case 1 -> drawBlackjack(g, x, y);
 			case 2 -> drawRoulette(g, x, y);
 			case 3 -> {
-				g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.rates"), width / 2, y + 36, 0xFFB0B0B0);
-				if (status == 0) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.ok"), width / 2, y + 130, 0xFF7CFF7C);
-				if (status == 1) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.fail"), width / 2, y + 130, 0xFFFFB0B0);
+				g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.rates"), width / 2, y + 32, 0xFFB0B0B0);
+				if (ClientState.debt > 0)
+					g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.debt", ClientState.debt, ClientState.daysLeft), width / 2, y + 44, 0xFFFF5050);
+				g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.loan_info"), width / 2, y + 152 - 0, 0xFF808080);
+				if (status == 0) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.ok"), width / 2, y + 190, 0xFF7CFF7C);
+				if (status == 1) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.cash.fail"), width / 2, y + 190, 0xFFFFB0B0);
 			}
 		}
 		if (status == -1) g.drawCenteredTextWithShadow(textRenderer, Text.translatable("gui.lastdiamond.game.nochips"), width / 2, y + 104, 0xFFFFB0B0);

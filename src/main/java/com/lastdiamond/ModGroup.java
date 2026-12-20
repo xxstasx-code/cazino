@@ -25,6 +25,10 @@ public class ModGroup {
 				e.add(ModItems.CHIP_LAUNCHER);
 				e.add(ModItems.CUE);
 				e.add(ModItems.BOUNCER_BAT);
+				e.add(ModItems.CHIP_STACK);
+				e.add(ModItems.GOLDEN_KEY);
+				e.add(ModItems.WHITE_POWDER);
+				e.add(ModItems.CIGARETTE);
 				e.add(ModItems.CELL_KEY);
 				e.add(ModItems.GOLDEN_CONTRACT);
 				e.add(ModItems.OLD_BOOT);
@@ -34,11 +38,15 @@ public class ModGroup {
 				e.add(ModItems.BLACKJACK);
 				e.add(ModItems.ROULETTE);
 				e.add(ModItems.CASHIER);
+				e.add(ModItems.POKER);
+				e.add(ModItems.UPGRADER);
 				e.add(ModItems.NEON_SIGN);
 				e.add(ModItems.DEBT_BOOK);
 				e.add(ModItems.CROUPIER_EGG);
 				e.add(ModItems.OWNER_EGG);
 				e.add(ModItems.PRISONER_EGG);
+				e.add(ModItems.GUARD_EGG);
+				e.add(ModItems.SHADY_EGG);
 				ctx.lookup().getOptionalWrapper(RegistryKeys.ENCHANTMENT).ifPresent(w -> {
 					for (var key : Enchants.ALL) {
 						w.getOptional(key).ifPresent(en -> {

@@ -14,6 +14,10 @@ public class ModEntities {
 		EntityType.Builder.<ChipProjectileEntity>create(ChipProjectileEntity::new, SpawnGroup.MISC).dimensions(0.3f, 0.3f).maxTrackingRange(8));
 	public static final EntityType<DiceEntity> DICE = reg("dice",
 		EntityType.Builder.<DiceEntity>create(DiceEntity::new, SpawnGroup.MISC).dimensions(0.3f, 0.3f).maxTrackingRange(8));
+	public static final EntityType<GuardEntity> GUARD = reg("guard",
+		EntityType.Builder.create(GuardEntity::new, SpawnGroup.CREATURE).dimensions(0.6f, 1.95f).maxTrackingRange(10));
+	public static final EntityType<ShadyDealerEntity> SHADY_DEALER = reg("shady_dealer",
+		EntityType.Builder.create(ShadyDealerEntity::new, SpawnGroup.CREATURE).dimensions(0.6f, 1.95f).maxTrackingRange(10));
 	public static final EntityType<PrisonerEntity> PRISONER = reg("prisoner",
 		EntityType.Builder.create(PrisonerEntity::new, SpawnGroup.CREATURE).dimensions(0.6f, 1.95f).maxTrackingRange(10));
 	public static final EntityType<CroupierEntity> CROUPIER = reg("croupier",
@@ -29,5 +33,9 @@ public class ModEntities {
 		FabricDefaultAttributeRegistry.register(PRISONER, PrisonerEntity.createAttrs());
 		FabricDefaultAttributeRegistry.register(CROUPIER, CroupierEntity.createAttrs());
 		FabricDefaultAttributeRegistry.register(CASINO_OWNER, CasinoOwnerEntity.createAttrs());
+		FabricDefaultAttributeRegistry.register(GUARD, GuardEntity.createAttrs());
+		FabricDefaultAttributeRegistry.register(SHADY_DEALER, net.minecraft.entity.mob.MobEntity.createMobAttributes()
+			.add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH, 20)
+			.add(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3));
 	}
 }

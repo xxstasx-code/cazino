@@ -138,6 +138,7 @@ public class PrisonerEntity extends PathAwareEntity {
 						dataTracker.set(STATE, FREE);
 						setAiDisabled(false);
 						say(player, "msg.lastdiamond.freed", HIRE_COST);
+						if (player instanceof ServerPlayerEntity sp) com.lastdiamond.Quests.add(sp, 4, 1);
 					}
 				} else say(player, "msg.lastdiamond.shackled");
 			}

@@ -32,6 +32,7 @@ public class GameLogic {
 			case 1 -> blackjack(p, a);
 			case 2 -> roulette(p, a);
 			case 3 -> cashier(p, a);
+			case 4 -> PokerLogic.handle(p, a);
 		}
 	}
 
@@ -49,23 +50,27 @@ public class GameLogic {
 
 	// ---------- плинко ----------
 	private static void plinko(ServerPlayerEntity p, int bet) {
-		if (!Bets.valid(bet) || cooldown(p, 60)) return;
-		if (!SlotLogic.take(p, bet)) { send(p, 0, -1, 0, List.of()); return; }
+		Stake st = Stake.of(p, bet);
+		if (st == null || cooldown(p, 60)) return;
+		if (!st.charge(p)) { send(p, 0, -1, 0, List.of()); return; }
 		List<Integer> path = new ArrayList<>();
 		int k = 0;
 		for (int i = 0; i < 8; i++) { int b = p.getRandom().nextInt(2); path.add(b); k += b; }
 		path.add(k);
-		int payout = bet * PLINKO[k] / 10;
-		if (payout > 0) SlotLogic.giveChips(p, payout);
-		send(p, 0, 0, payout, path);
+		int gross = st.bet * PLINKO[k] / 10;
+		int net = Payout.give(p, st, gross);
+		if (gross < st.bet) Payout.lose(p);
+		send(p, 0, 0, net, path);
+		Quests.add(p, 1, 1);
 	}
 
 	// ---------- рулетка ----------
 	private static void roulette(ServerPlayerEntity p, GameActionC2S a) {
-		int bet = a.bet(), t = a.param();
-		if (!Bets.valid(bet) || cooldown(p, 60)) return;
+		int t = a.param();
+		Stake st = Stake.of(p, a.bet());
+		if (st == null || cooldown(p, 60)) return;
 		if (t < 0 || (t > 6 && (t < 100 || t > 136))) return;
-		if (!SlotLogic.take(p, bet)) { send(p, 2, -1, 0, List.of()); return; }
+		if (!st.charge(p)) { send(p, 2, -1, 0, List.of()); return; }
 		int n = p.getRandom().nextInt(37);
 		boolean red = RED.contains(n);
 		int mult = 0;
@@ -77,15 +82,17 @@ public class GameLogic {
 			};
 			if (win) mult = 2;
 		} else if (t == 4) mult = 36;
-		int payout = bet * mult;
-		if (payout > 0) SlotLogic.giveChips(p, payout);
-		send(p, 2, 0, payout, List.of(n));
+		int gross = st.bet * mult;
+		int net = Payout.give(p, st, gross);
+		if (gross == 0) Payout.lose(p);
+		send(p, 2, 0, net, List.of(n));
+		Quests.add(p, 3, 1);
 	}
 
 	// ---------- блэкджек ----------
 	private static class BJ {
 		List<Integer> deck = new ArrayList<>(), pl = new ArrayList<>(), de = new ArrayList<>();
-		int bet; boolean over = true;
+		int bet; boolean over = true; Stake stake;
 		BJ() { for (int i = 0; i < 52; i++) deck.add(i); Collections.shuffle(deck); }
 		int draw() { return deck.remove(deck.size() - 1); }
 	}
@@ -117,7 +124,8 @@ public class GameLogic {
 		else if (dt > 21 || pt > dt) { status = 1; payout = s.bet * 2; }
 		else if (pt == dt) { status = 3; payout = s.bet; }
 		else { status = 2; payout = 0; }
-		if (payout > 0) SlotLogic.giveChips(p, payout);
+		if (payout > 0) payout = Payout.give(p, s.stake, payout);
+		if (status == 1 || status == 4) Quests.add(p, 2, 1);
 		sendBJ(p, s, status, payout);
 	}
 
@@ -129,9 +137,10 @@ public class GameLogic {
 			}
 			case 0 -> {
 				if (s != null && !s.over) { sendBJ(p, s, 0, 0); return; }
-				if (!Bets.valid(a.bet())) return;
-				if (!SlotLogic.take(p, a.bet())) { send(p, 1, -1, 0, List.of()); return; }
-				s = new BJ(); s.bet = a.bet(); s.over = false;
+				Stake st = Stake.of(p, a.bet());
+				if (st == null) return;
+				if (!st.charge(p)) { send(p, 1, -1, 0, List.of()); return; }
+				s = new BJ(); s.bet = st.bet; s.stake = st; s.over = false;
 				BJS.put(p.getUuid(), s);
 				s.pl.add(s.draw()); s.de.add(s.draw()); s.pl.add(s.draw()); s.de.add(s.draw());
 				if (total(s.pl) == 21) { while (total(s.de) < 17) s.de.add(s.draw()); finish(p, s); }
@@ -153,20 +162,29 @@ public class GameLogic {
 		}
 	}
 
-	// ---------- касса ----------
+	// ---------- касса и кредиты ----------
 	private static void cashier(ServerPlayerEntity p, GameActionC2S a) {
-		int n = a.param();
-		if (n != 1 && n != 8 && n != 64) return;
-		boolean ok = switch (a.action()) {
-			case 0 -> SlotLogic.takeItem(p, Items.EMERALD, n) && give(p, n * 10);
-			case 1 -> SlotLogic.takeItem(p, Items.GOLD_INGOT, n) && give(p, n * 5);
-			case 2 -> SlotLogic.takeItem(p, Items.DIAMOND, n) && give(p, n * 40);
-			case 3 -> SlotLogic.take(p, n * 20) && giveEm(p, n);
-			default -> false;
-		};
+		int n = a.param(), act = a.action();
+		boolean ok;
+		if (act == 4) ok = Loans.take(p, n);
+		else if (act == 5) ok = Loans.repay(p);
+		else {
+			if (n != 1 && n != 8 && n != 64) return;
+			ok = switch (act) {
+				case 0 -> SlotLogic.takeItem(p, Items.EMERALD, n) && give(p, n * 10);
+				case 1 -> SlotLogic.takeItem(p, Items.GOLD_INGOT, n) && give(p, n * 5);
+				case 2 -> SlotLogic.takeItem(p, Items.DIAMOND, n) && give(p, n * 40);
+				case 3 -> SlotLogic.take(p, n * 20) && giveEm(p, n);
+				case 6 -> SlotLogic.take(p, n * 64) && pack(p, n);            // фишки → стопки (по 64)
+				case 7 -> SlotLogic.takeItem(p, ModItems.CHIP_STACK, n) && give(p, n * 64);
+				default -> false;
+			};
+		}
 		p.getWorld().playSound(null, a.pos(), ok ? SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP : SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.BLOCKS, 0.8f, 1f);
-		send(p, 3, ok ? 0 : 1, 0, List.of());
+		send(p, 3, ok ? 0 : 1, 0, List.of(Loans.debt(p), Loans.daysLeft(p)));
+		Quests.sync(p);
 	}
 	private static boolean give(ServerPlayerEntity p, int chips) { SlotLogic.giveChips(p, chips); return true; }
 	private static boolean giveEm(ServerPlayerEntity p, int n) { SlotLogic.giveItem(p, Items.EMERALD, n); return true; }
+	private static boolean pack(ServerPlayerEntity p, int n) { SlotLogic.giveItem(p, ModItems.CHIP_STACK, n); return true; }
 }

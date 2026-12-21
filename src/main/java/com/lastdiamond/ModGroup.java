@@ -38,6 +38,7 @@ public class ModGroup {
 				e.add(ModItems.BLACKJACK);
 				e.add(ModItems.ROULETTE);
 				e.add(ModItems.CASHIER);
+				e.add(ModItems.ROULETTE_LAYOUT);
 				e.add(ModItems.POKER);
 				e.add(ModItems.UPGRADER);
 				e.add(ModItems.NEON_SIGN);

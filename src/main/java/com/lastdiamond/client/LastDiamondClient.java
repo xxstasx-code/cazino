@@ -23,7 +23,9 @@ public class LastDiamondClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		LastDiamond.slotOpener = pos -> MinecraftClient.getInstance().setScreen(new SlotMachineScreen(pos));
-		LastDiamond.gameOpener = (game, pos) -> MinecraftClient.getInstance().setScreen(game == 4 ? new PokerScreen(pos) : new GameScreen(game, pos));
+		LastDiamond.gameOpener = (game, pos) -> MinecraftClient.getInstance().setScreen(switch (game) {
+			case 0 -> new PlinkoScreen(pos); case 1 -> new BlackjackScreen(pos); case 2 -> new RouletteScreen(pos);
+			case 3 -> new CashierScreen(pos); default -> new PokerScreen(pos); });
 		HandledScreens.register(ModScreens.WORKER, WorkerScreen::new);
 		HandledScreens.register(ModScreens.UPGRADER, UpgraderScreen::new);
 		QuestHud.init();
@@ -51,13 +53,12 @@ public class LastDiamondClient implements ClientModInitializer {
 		});
 
 		ClientPlayNetworking.registerGlobalReceiver(GameResultS2C.ID, (p, ctx) -> {
-			if (p.game() == 4) { if (PokerScreen.current != null) PokerScreen.current.onResult(p); }
-			else if (GameScreen.current != null) GameScreen.current.onResult(p);
+			if (CasinoScreen.current != null) CasinoScreen.current.onResult(p);
 		});
 		EntityRendererRegistry.register(ModEntities.DICE, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.GUARD, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/guard.png"), 1f));
 		EntityRendererRegistry.register(ModEntities.SHADY_DEALER, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/shady_dealer.png"), 1f));
-		EntityRendererRegistry.register(ModEntities.THROWN_CARD, FlyingItemEntityRenderer::new);
+		EntityRendererRegistry.register(ModEntities.THROWN_CARD, ThrownCardRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CHIP_PROJECTILE, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(ModEntities.CROUPIER, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/croupier.png"), 1f));
 		EntityRendererRegistry.register(ModEntities.PRISONER, c -> new PersonRenderer<>(c, LastDiamond.id("textures/entity/prisoner.png"), 1f));

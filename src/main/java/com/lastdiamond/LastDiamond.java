@@ -3,7 +3,9 @@ package com.lastdiamond;
 import com.lastdiamond.entity.PrisonerEntity;
 import com.lastdiamond.net.*;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents;
+import net.minecraft.server.command.CommandManager;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -43,6 +45,7 @@ public class LastDiamond implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(SpinC2S.ID, SpinC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(SetTaskC2S.ID, SetTaskC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(GameActionC2S.ID, GameActionC2S.CODEC);
+		PayloadTypeRegistry.playC2S().register(RouletteBetC2S.ID, RouletteBetC2S.CODEC);
 		PayloadTypeRegistry.playC2S().register(OpenInventoryC2S.ID, OpenInventoryC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(GameResultS2C.ID, GameResultS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(SyncS2C.ID, SyncS2C.CODEC);
@@ -64,12 +67,19 @@ public class LastDiamond implements ModInitializer {
 			Entity e = ctx.player().getWorld().getEntityById(p.entityId());
 			if (e instanceof PrisonerEntity pr && pr.isOwnedBy(ctx.player()) && pr.distanceTo(ctx.player()) < 96) pr.openInventory(ctx.player());
 		});
+		ServerPlayNetworking.registerGlobalReceiver(RouletteBetC2S.ID, (p, ctx) -> GameLogic.roulette(ctx.player(), p.pos(), p.bets()));
 		ServerPlayNetworking.registerGlobalReceiver(QuestAcceptC2S.ID, (p, ctx) -> Quests.accept(ctx.player(), p.id()));
 
-		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Quests.sync(handler.player));
+		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+			Quests.sync(handler.player);
+			CasinoLocator.schedule(handler.player); // «где ближайшее казино» — сразу при входе
+		});
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) ->
+			dispatcher.register(CommandManager.literal("casino").executes(ctx -> { CasinoLocator.report(ctx.getSource().getPlayerOrThrow()); return 1; })));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTicks() % 200 == 0) Loans.tick(server);
 			PokerLogic.tick(server);
+			CasinoLocator.tick(server);
 		});
 		// квест «убить монстров»
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, entity, killed) -> {

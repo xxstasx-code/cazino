@@ -47,6 +47,7 @@ public class ThrownCardEntity extends ProjectileEntity implements FlyingItemEnti
 	public void tick() {
 		super.tick();
 		World w = getWorld();
+		if (w.isClient && age % 2 == 0) w.addParticle(ParticleTypes.END_ROD, getX(), getY(), getZ(), 0, 0, 0);
 		if (!w.isClient) {
 			Entity owner = getOwner();
 			if (owner == null || !owner.isAlive() || ticks > 140) { discard(); return; }

@@ -35,6 +35,7 @@ public class ModItems {
 	public static final Item ROULETTE = reg("roulette_table", new BlockItem(ModBlocks.ROULETTE, new Item.Settings()));
 	public static final Item CASHIER = reg("cashier_desk", new BlockItem(ModBlocks.CASHIER, new Item.Settings()));
 
+	public static final Item ROULETTE_LAYOUT = reg("roulette_layout", new BlockItem(ModBlocks.ROULETTE_LAYOUT, new Item.Settings()));
 	public static final Item POKER = reg("poker_table", new BlockItem(ModBlocks.POKER_TABLE, new Item.Settings()));
 	public static final Item UPGRADER = reg("upgrader", new BlockItem(ModBlocks.UPGRADER, new Item.Settings()));
 	public static final Item GUARD_EGG = reg("guard_spawn_egg", new SpawnEggItem(ModEntities.GUARD, 0x444455, 0xB0B0B0, new Item.Settings()));

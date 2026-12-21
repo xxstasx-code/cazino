@@ -61,16 +61,18 @@ public class SlotLogic {
 			return;
 		}
 		var r = w.random;
-		double jp = player.hasStatusEffect(ModEffects.FORTUNE) ? 4.5 : 3.0; // «Удача»: +50% к шансу джекпота
-		double roll = r.nextDouble() * 100;
-		int a, b, c, msg, gross = 0;
-		if (roll < jp) { a = b = c = 0; msg = 5; gross = stake.bet * 20; giveItem(player, Items.DIAMOND, 1 + stake.bet / 25); }
-		else if (roll < jp + 5) { a = b = c = 2; msg = 4; gross = stake.bet * 8; }
-		else if (roll < jp + 17) { a = b = c = 3; msg = 3; gross = stake.bet * 3; }
+		int[] stop = {r.nextInt(SlotStrips.N), r.nextInt(SlotStrips.N), r.nextInt(SlotStrips.N)};
+		// «Удача»: +50% к шансу джекпота (три алмаза)
+		double jp = Math.pow(1.0 / SlotStrips.N, 3);
+		if (player.hasStatusEffect(ModEffects.FORTUNE) && r.nextDouble() < jp * 0.5)
+			for (int i = 0; i < 3; i++) stop[i] = SlotStrips.stopOf(i, 0);
+		int sa = SlotStrips.symbol(0, stop[0]), sb = SlotStrips.symbol(1, stop[1]), sc = SlotStrips.symbol(2, stop[2]);
+		int mult = SlotStrips.multiplier(sa, sb, sc);
+		int gross = stake.bet * mult, msg;
+		if (sa == 0 && sb == 0 && sc == 0) { msg = 5; giveItem(player, Items.DIAMOND, 1 + stake.bet / 25); }
+		else if (mult >= 20) msg = 4;
+		else if (mult > 0) msg = 3;
 		else {
-			// «почти джекпот»: два алмаза и что-то ещё — но приз всё равно мусорный
-			if (roll < jp + 47) { a = 0; b = 0; c = 1 + r.nextInt(5); }
-			else { a = r.nextInt(6); b = r.nextInt(6); c = r.nextInt(6); if (a == b && b == c) c = (c + 1) % 6; }
 			int j = r.nextInt(4);
 			if (j < 2) { msg = 0; giveItem(player, Items.POTATO, 1); }
 			else if (j == 2) { msg = 1; giveItem(player, ModItems.OLD_BOOT, 1); }
@@ -78,7 +80,7 @@ public class SlotLogic {
 		}
 		if (gross > 0) Payout.give(player, stake, gross); else Payout.lose(player);
 		w.playSound(null, pos, msg >= 3 ? SoundEvents.ENTITY_PLAYER_LEVELUP : SoundEvents.BLOCK_NOTE_BLOCK_BASS.value(), SoundCategory.BLOCKS, 0.8f, 1f);
-		ServerPlayNetworking.send(player, new SpinResultS2C(a, b, c, msg, count(player)));
+		ServerPlayNetworking.send(player, new SpinResultS2C(stop[0], stop[1], stop[2], msg, count(player)));
 		Quests.add(player, 0, 1);
 	}
 }

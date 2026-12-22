@@ -93,7 +93,7 @@ public class GameLogic {
 			if (!okType || !Bets.valid(amt, p)) return;
 			total += amt;
 		}
-		if (free && total > Bets.MAX) return;
+		if (free && total > Bets.maxBet(p)) return;
 		if (free) p.removeStatusEffect(ModEffects.LAST_CHANCE);
 		else if (!SlotLogic.take(p, total)) { send(p, 2, -1, 0, List.of()); return; }
 		int n = p.getRandom().nextInt(37);

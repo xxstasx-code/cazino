@@ -49,6 +49,10 @@ public class LastDiamond implements ModInitializer {
 		PayloadTypeRegistry.playC2S().register(OpenInventoryC2S.ID, OpenInventoryC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(GameResultS2C.ID, GameResultS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(SyncS2C.ID, SyncS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(HudS2C.ID, HudS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(OpenUiS2C.ID, OpenUiS2C.CODEC);
+		PayloadTypeRegistry.playS2C().register(EndS2C.ID, EndS2C.CODEC);
+		PayloadTypeRegistry.playC2S().register(UiActionC2S.ID, UiActionC2S.CODEC);
 		PayloadTypeRegistry.playS2C().register(ScreamerS2C.ID, ScreamerS2C.CODEC);
 		PayloadTypeRegistry.playS2C().register(OpenQuestsS2C.ID, OpenQuestsS2C.CODEC);
 		PayloadTypeRegistry.playC2S().register(QuestAcceptC2S.ID, QuestAcceptC2S.CODEC);
@@ -68,18 +72,34 @@ public class LastDiamond implements ModInitializer {
 			if (e instanceof PrisonerEntity pr && pr.isOwnedBy(ctx.player()) && pr.distanceTo(ctx.player()) < 96) pr.openInventory(ctx.player());
 		});
 		ServerPlayNetworking.registerGlobalReceiver(RouletteBetC2S.ID, (p, ctx) -> GameLogic.roulette(ctx.player(), p.pos(), p.bets()));
+		ServerPlayNetworking.registerGlobalReceiver(UiActionC2S.ID, (p, ctx) -> {
+			ServerPlayerEntity pl = ctx.player();
+			switch (p.kind()) {
+				case 1 -> Shop.buy(pl, p.a());
+				case 2 -> Economy.setCosmetic(pl, p.a(), p.b());
+				case 3 -> Economy.shredder(pl, p.a(), p.b());
+				case 4 -> RunManager.elevator(pl, p.a());
+				case 5 -> RunManager.finale(pl, p.a());
+				default -> {}
+			}
+		});
+		net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register((message, sender, params) -> {
+			if (Economy.mouthSold(sender)) { sender.sendMessage(net.minecraft.text.Text.translatable("msg.lastdiamond.no_mouth"), true); return false; }
+			return true;
+		});
 		ServerPlayNetworking.registerGlobalReceiver(QuestAcceptC2S.ID, (p, ctx) -> Quests.accept(ctx.player(), p.id()));
 
 		ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
 			Quests.sync(handler.player);
-			CasinoLocator.schedule(handler.player); // «где ближайшее казино» — сразу при входе
+			Economy.schedule(handler.player); // квартал, коробка, $100 — сразу после входа
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) ->
-			dispatcher.register(CommandManager.literal("casino").executes(ctx -> { CasinoLocator.report(ctx.getSource().getPlayerOrThrow()); return 1; })));
+			dispatcher.register(CommandManager.literal("casino").executes(ctx -> { ServerPlayerEntity pl = ctx.getSource().getPlayerOrThrow(); if (!Economy.pd(pl).inRun) Economy.goHome(pl, false); return 1; })));
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			if (server.getTicks() % 200 == 0) Loans.tick(server);
 			PokerLogic.tick(server);
-			CasinoLocator.tick(server);
+			Economy.tick(server);
+			RunManager.tick(server);
 		});
 		// квест «убить монстров»
 		ServerEntityCombatEvents.AFTER_KILLED_OTHER_ENTITY.register((world, entity, killed) -> {

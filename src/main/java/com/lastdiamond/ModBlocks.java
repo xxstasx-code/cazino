@@ -2,6 +2,7 @@ package com.lastdiamond;
 
 import com.lastdiamond.block.DebtBookBlock;
 import com.lastdiamond.block.GameBlock;
+import com.lastdiamond.block.UiBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -26,6 +27,14 @@ public class ModBlocks {
 	public static final Block ROULETTE_LAYOUT = reg("roulette_layout", new GameBlock(machine(MapColor.GREEN), 2));
 	public static final Block POKER_TABLE = reg("poker_table", new GameBlock(machine(MapColor.GREEN), 4));
 	public static final Block UPGRADER = reg("upgrader", new GameBlock(machine(MapColor.PURPLE), 5));
+
+	private static AbstractBlock.Settings solid(MapColor c, float hard) { return AbstractBlock.Settings.create().mapColor(c).strength(hard).sounds(BlockSoundGroup.WOOD); }
+	public static final Block CARDBOARD_BOX = reg("cardboard_box", new Block(solid(MapColor.BROWN, 0.2f)));
+	public static final Block WARDROBE = reg("wardrobe", new UiBlock(solid(MapColor.BROWN, 2.0f), 2));
+	public static final Block BODY_SHREDDER = reg("body_shredder", new UiBlock(AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(5f).sounds(BlockSoundGroup.METAL).luminance(s -> 6), 3));
+	public static final Block ELEVATOR_PANEL = reg("elevator_panel", new UiBlock(AbstractBlock.Settings.create().mapColor(MapColor.GOLD).strength(-1f, 3600000f).sounds(BlockSoundGroup.METAL).luminance(s -> 10), 4));
+	public static final Block COIN_TABLE = reg("coin_table", new UiBlock(AbstractBlock.Settings.create().mapColor(MapColor.GOLD).strength(-1f, 3600000f).sounds(BlockSoundGroup.METAL).luminance(s -> 12), 5));
+	public static final Block LIMO_SEAT = reg("limo_seat", new UiBlock(AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(-1f, 3600000f).sounds(BlockSoundGroup.WOOL), 6));
 
 	private static Block reg(String n, Block b) { return Registry.register(Registries.BLOCK, LastDiamond.id(n), b); }
 	public static void init() {}

@@ -18,6 +18,10 @@ public class ModGroup {
 			.displayName(Text.translatable("itemGroup.lastdiamond"))
 			.icon(() -> new ItemStack(ModItems.CHIP))
 			.entries((ctx, e) -> {
+				for (var it : new net.minecraft.item.Item[]{ModItems.ANGEL_REEL, ModItems.DEVIL_REEL, ModItems.SCREWDRIVER, ModItems.GOLDEN_CHIP, ModItems.TASER,
+					ModItems.QUOTA_GUN, ModItems.GAMBLERS_CONFIDENCE, ModItems.HOLY_STATUE, ModItems.BONUS_DRAW, ModItems.MYSTERY_BOX}) e.add(it);
+				e.add(ModItems.CARDBOARD_BOX); e.add(ModItems.WARDROBE); e.add(ModItems.BODY_SHREDDER);
+				e.add(ModItems.ELEVATOR_PANEL); e.add(ModItems.COIN_TABLE); e.add(ModItems.LIMO_SEAT);
 				e.add(ModItems.CHIP);
 				e.add(ModItems.PLAYING_CARD);
 				e.add(ModItems.ACE_CARD);

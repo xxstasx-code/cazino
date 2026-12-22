@@ -21,7 +21,10 @@ import java.util.UUID;
 public class SlotLogic {
 	private static final Map<UUID, Integer> LAST = new HashMap<>();
 
-	public static int count(PlayerEntity p) { return countItem(p, ModItems.CHIP); }
+	/** Баланс в долларах (раньше — фишки). */
+	public static int count(PlayerEntity p) {
+		return p instanceof ServerPlayerEntity sp ? (int) Math.min(Integer.MAX_VALUE, Economy.balance(sp)) : 0;
+	}
 
 	public static int countItem(PlayerEntity p, Item item) {
 		int n = 0;
@@ -29,7 +32,7 @@ public class SlotLogic {
 		return n;
 	}
 
-	public static boolean take(PlayerEntity p, int n) { return takeItem(p, ModItems.CHIP, n); }
+	public static boolean take(PlayerEntity p, int n) { return p instanceof ServerPlayerEntity sp && Economy.take(sp, n); }
 
 	public static boolean takeItem(PlayerEntity p, Item item, int n) {
 		if (countItem(p, item) < n) return false;
@@ -40,7 +43,7 @@ public class SlotLogic {
 		return true;
 	}
 
-	public static void giveChips(PlayerEntity p, int n) { giveItem(p, ModItems.CHIP, n); }
+	public static void giveChips(PlayerEntity p, int n) { if (p instanceof ServerPlayerEntity sp) Economy.add(sp, n); }
 
 	public static void giveItem(PlayerEntity p, Item item, int n) {
 		while (n > 0) { int c = Math.min(64, n); p.getInventory().offerOrDrop(new ItemStack(item, c)); n -= c; }
@@ -68,6 +71,17 @@ public class SlotLogic {
 			for (int i = 0; i < 3; i++) stop[i] = SlotStrips.stopOf(i, 0);
 		int sa = SlotStrips.symbol(0, stop[0]), sb = SlotStrips.symbol(1, stop[1]), sc = SlotStrips.symbol(2, stop[2]);
 		int mult = SlotStrips.multiplier(sa, sb, sc);
+		CasinoData.PlayerData pd = Economy.pd(player);
+		if (pd.devilNext) { // Devil's Reel: тройная выплата, но выигрыш выпадает вдвое реже
+			pd.devilNext = false;
+			if (mult > 0 && r.nextBoolean()) {
+				for (int tries = 0; tries < 40 && mult > 0; tries++) {
+					for (int i = 0; i < 3; i++) stop[i] = r.nextInt(SlotStrips.N);
+					sa = SlotStrips.symbol(0, stop[0]); sb = SlotStrips.symbol(1, stop[1]); sc = SlotStrips.symbol(2, stop[2]);
+					mult = SlotStrips.multiplier(sa, sb, sc);
+				}
+			} else mult *= 3;
+		}
 		int gross = stake.bet * mult, msg;
 		if (sa == 0 && sb == 0 && sc == 0) { msg = 5; giveItem(player, Items.DIAMOND, 1 + stake.bet / 25); }
 		else if (mult >= 20) msg = 4;

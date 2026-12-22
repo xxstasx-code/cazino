@@ -26,6 +26,17 @@ public class ModItems {
 	public static final Item BOUNCER_BAT = reg("bouncer_bat", new CasinoMeleeItem(ToolMaterials.IRON,
 		new Item.Settings().attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 6, -3.2f)).rarity(Rarity.UNCOMMON), "bouncer_bat"));
 
+	public static final Item ANGEL_REEL = reg("angel_reel", new PowerItem(new Item.Settings().maxCount(16), 0));
+	public static final Item DEVIL_REEL = reg("devil_reel", new PowerItem(new Item.Settings().maxCount(16), 1));
+	public static final Item SCREWDRIVER = reg("screwdriver", new PowerItem(new Item.Settings().maxCount(16), 2));
+	public static final Item GOLDEN_CHIP = reg("golden_chip", new PowerItem(new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON), 3));
+	public static final Item TASER = reg("taser", new PowerItem(new Item.Settings().maxCount(16), 4));
+	public static final Item QUOTA_GUN = reg("quota_gun", new PowerItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE), 5));
+	public static final Item GAMBLERS_CONFIDENCE = reg("gamblers_confidence", new PowerItem(new Item.Settings().maxCount(16), 6));
+	public static final Item HOLY_STATUE = reg("holy_statue", new PowerItem(new Item.Settings().maxCount(16).rarity(Rarity.RARE), 7));
+	public static final Item BONUS_DRAW = reg("bonus_draw", new PowerItem(new Item.Settings().maxCount(16), 8));
+	public static final Item MYSTERY_BOX = reg("mystery_box", new PowerItem(new Item.Settings().maxCount(16).rarity(Rarity.EPIC), 9));
+
 	public static final Item SLOT_MACHINE = reg("slot_machine", new BlockItem(ModBlocks.SLOT_MACHINE, new Item.Settings()));
 	public static final Item NEON_SIGN = reg("neon_sign", new BlockItem(ModBlocks.NEON_SIGN, new Item.Settings()));
 	public static final Item DEBT_BOOK = reg("debt_book", new BlockItem(ModBlocks.DEBT_BOOK, new Item.Settings()));
@@ -36,6 +47,12 @@ public class ModItems {
 	public static final Item CASHIER = reg("cashier_desk", new BlockItem(ModBlocks.CASHIER, new Item.Settings()));
 
 	public static final Item ROULETTE_LAYOUT = reg("roulette_layout", new BlockItem(ModBlocks.ROULETTE_LAYOUT, new Item.Settings()));
+	public static final Item CARDBOARD_BOX = reg("cardboard_box", new BlockItem(ModBlocks.CARDBOARD_BOX, new Item.Settings()));
+	public static final Item WARDROBE = reg("wardrobe", new BlockItem(ModBlocks.WARDROBE, new Item.Settings()));
+	public static final Item BODY_SHREDDER = reg("body_shredder", new BlockItem(ModBlocks.BODY_SHREDDER, new Item.Settings()));
+	public static final Item ELEVATOR_PANEL = reg("elevator_panel", new BlockItem(ModBlocks.ELEVATOR_PANEL, new Item.Settings()));
+	public static final Item COIN_TABLE = reg("coin_table", new BlockItem(ModBlocks.COIN_TABLE, new Item.Settings()));
+	public static final Item LIMO_SEAT = reg("limo_seat", new BlockItem(ModBlocks.LIMO_SEAT, new Item.Settings()));
 	public static final Item POKER = reg("poker_table", new BlockItem(ModBlocks.POKER_TABLE, new Item.Settings()));
 	public static final Item UPGRADER = reg("upgrader", new BlockItem(ModBlocks.UPGRADER, new Item.Settings()));
 	public static final Item GUARD_EGG = reg("guard_spawn_egg", new SpawnEggItem(ModEntities.GUARD, 0x444455, 0xB0B0B0, new Item.Settings()));

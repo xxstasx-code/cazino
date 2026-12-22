@@ -2,6 +2,7 @@ package com.lastdiamond.client;
 
 import com.lastdiamond.LastDiamond;
 import com.lastdiamond.ModEntities;
+import com.lastdiamond.ModItems;
 import com.lastdiamond.ModScreens;
 import com.lastdiamond.net.*;
 import com.lastdiamond.net.SpinResultS2C;
@@ -12,6 +13,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.gui.screen.CreditsScreen;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.util.InputUtil;
@@ -19,6 +24,13 @@ import org.lwjgl.glfw.GLFW;
 
 public class LastDiamondClient implements ClientModInitializer {
 	public static KeyBinding OPEN_HIRELINGS;
+
+	/** 2 — Game Over (кат-сцена), 0/1 — титры Minecraft. */
+	public static void handleEnd(int outcome) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (outcome == 2) mc.setScreen(new GameOverScreen());
+		else mc.setScreen(new CreditsScreen(false, () -> mc.setScreen(null)));
+	}
 
 	@Override
 	public void onInitializeClient() {
@@ -29,6 +41,30 @@ public class LastDiamondClient implements ClientModInitializer {
 		HandledScreens.register(ModScreens.WORKER, WorkerScreen::new);
 		HandledScreens.register(ModScreens.UPGRADER, UpgraderScreen::new);
 		QuestHud.init();
+		// анимация фишкомёта: отдача, пока идёт перезарядка (модель-«recoil»)
+		ModelPredicateProviderRegistry.register(ModItems.CHIP_LAUNCHER, Identifier.of("lastdiamond", "recoil"),
+			(stack, world, entity, seed) -> entity instanceof PlayerEntity pl && pl.getItemCooldownManager().isCoolingDown(stack.getItem()) ? 1f : 0f);
+		ClientPlayNetworking.registerGlobalReceiver(HudS2C.ID, (p, ctx) -> {
+			ClientState.balance = p.balance(); ClientState.tickets = p.tickets(); ClientState.quota = p.quota();
+			ClientState.secondsLeft = p.secondsLeft(); ClientState.dayFloor = p.dayFloor(); ClientState.flags = p.flags();
+		});
+		ClientPlayNetworking.registerGlobalReceiver(OpenUiS2C.ID, (p, ctx) -> {
+			MinecraftClient mc = MinecraftClient.getInstance();
+			switch (p.kind()) {
+				case 1 -> mc.setScreen(new ShopScreen());
+				case 2 -> mc.setScreen(new WardrobeScreen());
+				case 3 -> mc.setScreen(new ShredderScreen());
+				case 4 -> mc.setScreen(new ElevatorScreen());
+				case 5 -> mc.setScreen(new FinaleScreen());
+				default -> {}
+			}
+		});
+		ClientPlayNetworking.registerGlobalReceiver(EndS2C.ID, (p, ctx) -> {
+			MinecraftClient mc = MinecraftClient.getInstance();
+			if (mc.currentScreen instanceof FinaleScreen fs) fs.onOutcome(p.outcome()); else handleEnd(p.outcome());
+		});
+		// проданные уши: игрок ничего не слышит
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { if (ClientState.deaf() && c.world != null && c.world.getTime() % 2 == 0) c.getSoundManager().stopAll(); });
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { if (ClientState.screamer > 0) ClientState.screamer--; });
 		ClientPlayNetworking.registerGlobalReceiver(SyncS2C.ID, (p, ctx) -> {
 			ClientState.debt = p.debt(); ClientState.daysLeft = p.daysLeft();

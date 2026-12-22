@@ -16,6 +16,18 @@ public class QuestHud {
 		HudRenderCallback.EVENT.register((DrawContext g, net.minecraft.client.render.RenderTickCounter tc) -> {
 			MinecraftClient mc = MinecraftClient.getInstance();
 			if (mc.options.hudHidden || mc.player == null) return;
+			var tr = mc.textRenderer;
+			int sw = mc.getWindow().getScaledWidth();
+			String bal = "$" + String.format("%,d", ClientState.balance);
+			g.drawTextWithShadow(tr, bal, sw - tr.getWidth(bal) - 6, 6, 0xFF7CFF7C);
+			Text tk = Text.translatable("hud.lastdiamond.tickets", ClientState.tickets);
+			g.drawTextWithShadow(tr, tk, sw - tr.getWidth(tk) - 6, 17, 0xFFFFD54A);
+			if (ClientState.inRun()) {
+				int sec = ClientState.secondsLeft;
+				boolean ok = ClientState.balance >= ClientState.quota;
+				Text q = Text.translatable("hud.lastdiamond.quota", ClientState.day(), String.format("%,d", ClientState.quota), sec / 60, String.format("%02d", sec % 60));
+				g.drawCenteredTextWithShadow(tr, q, sw / 2, 6, ok ? 0xFF7CFF7C : 0xFFFF8080);
+			}
 			int y = 6;
 			for (int i = 0; i < Quests.COUNT; i++) {
 				if (ClientState.qState[i] != 1) continue;

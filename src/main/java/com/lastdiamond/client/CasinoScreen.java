@@ -1,14 +1,12 @@
 package com.lastdiamond.client;
 
 import com.lastdiamond.Bets;
-import com.lastdiamond.ModItems;
 import com.lastdiamond.net.GameActionC2S;
 import com.lastdiamond.net.GameResultS2C;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 
@@ -35,11 +33,7 @@ public abstract class CasinoScreen extends Screen {
 		build();
 	}
 
-	protected void recount() {
-		chips = 0;
-		if (client != null && client.player != null)
-			for (ItemStack s : client.player.getInventory().main) if (s.isOf(ModItems.CHIP)) chips += s.getCount();
-	}
+	protected void recount() { chips = ClientState.balance; }
 
 	protected abstract void build();
 	protected abstract void draw(DrawContext g, int mx, int my);
@@ -48,8 +42,8 @@ public abstract class CasinoScreen extends Screen {
 	protected void betControls(int y) {
 		int x = x0();
 		addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> { Bets.down(); Bets.clamp(client.player); }).dimensions(x + 10, y, 20, 18).build());
-		addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> Bets.up()).dimensions(x + 33, y, 20, 18).build());
-		addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.game.max"), b -> { Bets.max(chips); Bets.clamp(client.player); }).dimensions(x + 56, y, 34, 18).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> { Bets.up(); Bets.clamp(client.player); }).dimensions(x + 33, y, 20, 18).build());
+		addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.game.max"), b -> { Bets.max(chips, Bets.maxBet(client.player)); Bets.clamp(client.player); }).dimensions(x + 56, y, 34, 18).build());
 	}
 
 	protected void betLabel(DrawContext g, int y) {

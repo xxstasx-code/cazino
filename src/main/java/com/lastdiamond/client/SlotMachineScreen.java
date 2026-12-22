@@ -2,7 +2,6 @@ package com.lastdiamond.client;
 
 import com.lastdiamond.Bets;
 import com.lastdiamond.LastDiamond;
-import com.lastdiamond.ModItems;
 import com.lastdiamond.SlotStrips;
 import com.lastdiamond.net.SpinC2S;
 import com.lastdiamond.net.SpinResultS2C;
@@ -10,7 +9,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -35,13 +33,11 @@ public class SlotMachineScreen extends Screen {
 	protected void init() {
 		current = this;
 		if (client != null && client.player != null) Bets.clamp(client.player);
-		chips = 0;
-		if (client != null && client.player != null)
-			for (ItemStack s : client.player.getInventory().main) if (s.isOf(ModItems.CHIP)) chips += s.getCount();
+		chips = ClientState.balance;
 		int x = (width - W) / 2, y = (height - H) / 2;
 		addDrawableChild(ButtonWidget.builder(Text.literal("−"), b -> { Bets.down(); Bets.clamp(client.player); }).dimensions(x + 10, y + 146, 30, 20).build());
 		btn = addDrawableChild(ButtonWidget.builder(Text.translatable("gui.lastdiamond.slot.spin"), b -> spin()).dimensions(x + 44, y + 146, 88, 20).build());
-		addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> Bets.up()).dimensions(x + 136, y + 146, 30, 20).build());
+		addDrawableChild(ButtonWidget.builder(Text.literal("+"), b -> { Bets.up(); Bets.clamp(client.player); }).dimensions(x + 136, y + 146, 30, 20).build());
 	}
 
 	@Override public void removed() { if (current == this) current = null; }

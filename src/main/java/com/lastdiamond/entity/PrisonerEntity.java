@@ -41,7 +41,7 @@ public class PrisonerEntity extends PathAwareEntity {
 	public static final int SHACKLED = 0, FREE = 1, HIRED = 2;
 	public static final int T_FOLLOW = 0, T_STAY = 1, T_GUARD = 2, T_COLLECT = 3, T_MINE = 4, T_CHOP = 5, T_BREED = 6, T_FARM = 7;
 	public static final int TASKS = 8;
-	public static final int HIRE_COST = 20;
+	public static final int HIRE_COST = 2000;
 
 	private static final TrackedData<Integer> STATE = DataTracker.registerData(PrisonerEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Integer> TASK = DataTracker.registerData(PrisonerEntity.class, TrackedDataHandlerRegistry.INTEGER);

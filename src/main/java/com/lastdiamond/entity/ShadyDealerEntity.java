@@ -11,6 +11,11 @@ import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TradeOfferList;
 import net.minecraft.village.TradedItem;
 import net.minecraft.world.World;
+import com.lastdiamond.net.OpenUiS2C;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 
 /** Мутный тип из тёмного переулка: торгует белым порошком и сигаретами за золото. */
 public class ShadyDealerEntity extends WanderingTraderEntity {
@@ -22,6 +27,12 @@ public class ShadyDealerEntity extends WanderingTraderEntity {
 		goalSelector.add(1, new StopFollowingCustomerGoal(this));
 		goalSelector.add(2, new LookAtCustomerGoal(this));
 		goalSelector.add(9, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
+	}
+
+	@Override
+	public ActionResult interactMob(PlayerEntity player, Hand hand) {
+		if (!getWorld().isClient && player instanceof ServerPlayerEntity sp) ServerPlayNetworking.send(sp, new OpenUiS2C(1)); // магазин за билеты
+		return ActionResult.success(getWorld().isClient);
 	}
 
 	@Override

@@ -9,14 +9,21 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 public class Payout {
-	/** Выдаёт выигрыш. С шансом 12% берёт налог 50% с прибыли. Возвращает выданную сумму. */
+	/** Выдаёт выигрыш. Gambler's Confidence: +20% к прибыли; Bonus Draw: билет за прибыль; с шансом 12% налог 50% на прибыль. */
 	public static int give(ServerPlayerEntity p, Stake s, int gross) {
-		if (gross > s.base() && p.getRandom().nextInt(100) < 12) {
-			int tax = (gross - s.base()) / 2;
-			gross -= tax;
-			p.sendMessage(Text.translatable("msg.lastdiamond.tax", tax), false);
+		CasinoData.PlayerData d = Economy.pd(p);
+		if (gross > s.base()) {
+			if (d.confidence) gross += (gross - s.base()) / 5;
+			if (d.bonusDraw) { d.tickets++; p.sendMessage(Text.translatable("msg.lastdiamond.bonus_ticket"), true); }
+			if (p.getRandom().nextInt(100) < 12) {
+				int tax = (gross - s.base()) / 2;
+				gross -= tax;
+				p.sendMessage(Text.translatable("msg.lastdiamond.tax", tax), false);
+			}
 		}
 		if (gross > 0) SlotLogic.giveChips(p, gross);
+		WeaponDrops.roll(p);
+		Economy.hud(p);
 		return gross;
 	}
 
@@ -27,5 +34,7 @@ public class Payout {
 			p.addStatusEffect(new StatusEffectInstance(ModEffects.RUSH, 300));
 			p.getWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_GHAST_SCREAM, SoundCategory.PLAYERS, 1f, 0.7f);
 		}
+		WeaponDrops.roll(p);
+		Economy.hud(p);
 	}
 }

@@ -259,12 +259,10 @@ public class GameLogic {
 		else {
 			if (n != 1 && n != 8 && n != 64) return;
 			ok = switch (act) {
-				case 0 -> SlotLogic.takeItem(p, Items.EMERALD, n) && give(p, n * 10);
-				case 1 -> SlotLogic.takeItem(p, Items.GOLD_INGOT, n) && give(p, n * 5);
-				case 2 -> SlotLogic.takeItem(p, Items.DIAMOND, n) && give(p, n * 40);
-				case 3 -> SlotLogic.take(p, n * 20) && giveEm(p, n);
-				case 6 -> SlotLogic.take(p, n * 64) && pack(p, n);
-				case 7 -> SlotLogic.takeItem(p, ModItems.CHIP_STACK, n) && give(p, n * 64);
+				case 0 -> SlotLogic.takeItem(p, Items.EMERALD, n) && give(p, n * 100);
+				case 1 -> SlotLogic.takeItem(p, Items.GOLD_INGOT, n) && give(p, n * 50);
+				case 2 -> SlotLogic.takeItem(p, Items.DIAMOND, n) && give(p, n * 400);
+				case 6 -> SlotLogic.take(p, n * 50) && ammo(p, n * 10);   // патроны для фишкомёта
 				default -> false;
 			};
 		}
@@ -273,6 +271,5 @@ public class GameLogic {
 		Quests.sync(p);
 	}
 	private static boolean give(ServerPlayerEntity p, int chips) { SlotLogic.giveChips(p, chips); return true; }
-	private static boolean giveEm(ServerPlayerEntity p, int n) { SlotLogic.giveItem(p, Items.EMERALD, n); return true; }
-	private static boolean pack(ServerPlayerEntity p, int n) { SlotLogic.giveItem(p, ModItems.CHIP_STACK, n); return true; }
+	private static boolean ammo(ServerPlayerEntity p, int n) { SlotLogic.giveItem(p, ModItems.CHIP, n); return true; }
 }

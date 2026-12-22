@@ -12,7 +12,7 @@ import java.util.List;
 public class Quests {
 	public static final int COUNT = 8;
 	public static final int[] TARGET = {10, 5, 3, 5, 2, 10, 2, 2};
-	public static final int[] REWARD = {25, 20, 40, 25, 30, 30, 20, 50};
+	public static final int[] REWARD = {250, 200, 400, 250, 300, 300, 200, 500};
 
 	public static void add(ServerPlayerEntity p, int type, int n) {
 		CasinoData cd = CasinoData.get(p.server);

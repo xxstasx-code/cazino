@@ -10,7 +10,7 @@ import net.minecraft.util.math.BlockPos;
 /** Кредит: 79.8% в день (сложный процент). Не выплатил к 3-му дню — каждый день приходят коллекторы. */
 public class Loans {
 	public static final double RATE = 1.798;
-	public static final int[] AMOUNTS = {50, 100, 250, 500};
+	public static final int[] AMOUNTS = {500, 1000, 2500, 5000};
 
 	public static long day(MinecraftServer s) { return s.getOverworld().getTimeOfDay() / 24000L; }
 

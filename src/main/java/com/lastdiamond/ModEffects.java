@@ -12,6 +12,8 @@ public class ModEffects {
 	public static final RegistryEntry<StatusEffect> FORTUNE = reg("fortune", new CasinoEffect(StatusEffectCategory.BENEFICIAL, 0x32D050));
 	public static final RegistryEntry<StatusEffect> LAST_CHANCE = reg("last_chance", new CasinoEffect(StatusEffectCategory.NEUTRAL, 0xB0B0B0));
 
+	public static final RegistryEntry<StatusEffect> HOLY = reg("holy", new CasinoEffect(StatusEffectCategory.BENEFICIAL, 0xF0E070));
+
 	private static RegistryEntry<StatusEffect> reg(String n, StatusEffect e) {
 		return Registry.registerReference(Registries.STATUS_EFFECT, LastDiamond.id(n), e);
 	}
